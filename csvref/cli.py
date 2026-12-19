@@ -16,6 +16,19 @@ EXIT_REFUSED = 2
 EXIT_USAGE = 3
 
 
+class Parser(argparse.ArgumentParser):
+    """argparse exits 2 on a usage error, which would collide with "refused".
+
+    Every code in this tool means exactly one thing, so usage errors exit 3.
+    """
+
+    def error(self, message):
+        self.print_usage(sys.stderr)
+        print(f"{self.prog}: {message}", file=sys.stderr)
+        print("usage error: nothing was checked", file=sys.stderr)
+        raise SystemExit(EXIT_USAGE)
+
+
 def render(results: List[RuleResult], rules_path: str) -> str:
     out = [f"csvref {__version__}"]
     out.append(f"  rules: {rules_path} ({len(results)})")
@@ -80,7 +93,7 @@ def as_json(results: List[RuleResult]) -> dict:
 
 
 def main(argv: Optional[List[str]] = None) -> int:
-    p = argparse.ArgumentParser(
+    p = Parser(
         prog="csvref",
         description="Check that CSV keys exist where they should: referential integrity across files.",
         epilog="Examples:\n"

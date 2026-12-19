@@ -14,7 +14,7 @@ unclaimed on PyPI, not ours.
 
 ```
 $ csvref --rules tests/fixtures/rules.txt
-csvref 0.1.0
+csvref 0.2.0
   rules: tests/fixtures/rules.txt (1)
 
 orders.csv (5 rows) -> customers.csv (4 rows)
@@ -79,8 +79,11 @@ Exit codes, so it can sit in CI:
 |---|---|
 | 0 | every rule is clean |
 | 1 | at least one finding (orphan, duplicate parent key, empty key) |
-| 2 | refused: an input could not be read safely, nothing was checked. Also what the argument parser returns for a missing or unknown flag, so this code alone does not tell the two apart |
-| 3 | a negative `--samples` value |
+| 2 | refused: an input could not be read safely, nothing was checked |
+| 3 | usage error |
+
+Usage errors exit 3 even though Python's argparse defaults to 2, because 2 already means
+"refused". Each code means exactly one thing, and a test per code keeps it that way.
 
 ## What it refuses, and why
 

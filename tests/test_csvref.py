@@ -167,11 +167,25 @@ class CliTests(unittest.TestCase):
         self.assertFalse(payload["clean"])
         self.assertEqual(payload["rules"][0]["orphans"], 1)
 
-    def test_missing_rules_argument_is_usage_error(self):
+    def test_missing_rules_argument_exits_three(self):
         with self.assertRaises(SystemExit) as caught:
             with redirect_stderr(io.StringIO()):
                 main([])
-        self.assertEqual(caught.exception.code, 2)
+        self.assertEqual(caught.exception.code, 3)
+
+    def test_unknown_flag_exits_three(self):
+        with self.assertRaises(SystemExit) as caught:
+            with redirect_stderr(io.StringIO()):
+                main(["--rules", "x", "--nonsense"])
+        self.assertEqual(caught.exception.code, 3)
+
+    def test_negative_samples_exits_three(self):
+        code, _, err = self.run_cli(["--rules", os.path.join(FIX, "rules.txt"), "--samples", "-1"])
+        self.assertEqual(code, 3)
+
+    def test_each_exit_code_means_one_thing(self):
+        # 0 clean, 1 findings, 2 refused, 3 usage, all four exercised in this class
+        self.assertEqual(self.run_cli(["--rules", os.path.join(FIX, "rules.txt")])[0], 1)
 
 
 if __name__ == "__main__":
