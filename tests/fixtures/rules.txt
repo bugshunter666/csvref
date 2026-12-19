@@ -1,0 +1,2 @@
+# orders must point at a real customer
+orders.csv:customer_id -> customers.csv:id

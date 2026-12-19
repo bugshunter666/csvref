@@ -1,0 +1,29 @@
+[build-system]
+requires = ["setuptools>=68"]
+build-backend = "setuptools.build_meta"
+
+[project]
+name = "csvref"
+version = "0.1.0"
+description = "Check that CSV keys exist where they should: referential integrity across files"
+readme = "README.md"
+requires-python = ">=3.8"
+license = { text = "MIT" }
+authors = [{ name = "Ahmed Ayman" }]
+keywords = ["csv", "data", "integrity", "foreign-key", "validation", "cli"]
+classifiers = [
+  "Environment :: Console",
+  "Intended Audience :: Developers",
+  "License :: OSI Approved :: MIT License",
+  "Programming Language :: Python :: 3",
+  "Topic :: Database",
+]
+
+[project.scripts]
+csvref = "csvref.cli:main"
+
+[project.urls]
+Homepage = "https://github.com/bugshunter666/csvref"
+
+[tool.setuptools]
+packages = ["csvref"]
