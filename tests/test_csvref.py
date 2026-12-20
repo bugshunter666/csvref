@@ -30,6 +30,35 @@ class CheckTests(unittest.TestCase):
         path = write(self.dir, "rules.txt", text)
         return parse_rules(path)
 
+    def test_sample_caps_are_exact(self):
+        """The number of samples is a contract, not a hint.
+
+        With samples=1 there must be exactly one example row per finding kind,
+        and a parent key with many duplicate rows must list four row numbers
+        (the first plus three), not three and not five. Mutation testing found
+        these bounds were never asserted.
+        """
+        write(self.dir, "parent.csv", "id\nA\nA\nA\nA\nA\nB\nB\nC\n")
+        write(self.dir, "child.csv", 'pid\nZ\nY\n""\n""\n')
+        rule = self.rules("child.csv:pid -> parent.csv:id\n")[0]
+
+        tight = check_rule(rule, samples=1)
+        # Every child key that is not in the parent counts, including the two
+        # empty ones, so the count is not the point here; the cap is.
+        self.assertGreaterEqual(tight.orphans, 2)
+        self.assertEqual(len(tight.orphan_samples), 1)
+        # Two parent keys are duplicated; with samples=1 only the first is listed.
+        self.assertEqual(tight.duplicate_parent, 5)  # rows, not keys: A x5 and B x2
+        self.assertEqual(len(tight.duplicate_samples), 1)
+        self.assertEqual(tight.empty_child, 2)
+        self.assertEqual(len(tight.empty_child_samples), 1)
+        # First row plus three more: the cap is four numbers per duplicate key.
+        self.assertEqual(len(tight.duplicate_samples[0][1]), 4)
+
+        wide = check_rule(rule, samples=5)
+        self.assertEqual(len(wide.orphan_samples), 2)
+        self.assertEqual(len(wide.duplicate_samples[0][1]), 4)
+
     def test_shipped_fixture_findings(self):
         rules = parse_rules(os.path.join(FIX, "rules.txt"))
         result = check_rule(rules[0])
@@ -135,6 +164,12 @@ class CliTests(unittest.TestCase):
         with redirect_stdout(buf), redirect_stderr(err):
             code = main(argv)
         return code, buf.getvalue(), err.getvalue()
+
+    def test_zero_samples_is_allowed(self):
+        """--samples 0 means no example rows, and it is not a usage error."""
+        code, out, _err = self.run_cli(["--rules", os.path.join(FIX, "rules.txt"), "--samples", "0"])
+        self.assertEqual(code, 1)          # findings still exit 1
+        self.assertNotIn("row 4: CUST-9999", out)
 
     def test_clean_exits_zero(self):
         with tempfile.TemporaryDirectory() as tmp:
