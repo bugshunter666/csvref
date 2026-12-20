@@ -1,5 +1,7 @@
 # csvref
 
+[![test](https://github.com/bugshunter666/csvref/actions/workflows/test.yml/badge.svg)](https://github.com/bugshunter666/csvref/actions/workflows/test.yml)
+
 Check that CSV keys exist where they should: referential integrity across files.
 
 If you were searching for it: **check that every order has a real customer in my CSV export**,
