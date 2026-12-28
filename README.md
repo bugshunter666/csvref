@@ -8,11 +8,8 @@ If you were searching for it: **check that every order has a real customer in my
 or **find orphan rows between two CSV files**.
 
 ```
-pipx install git+https://github.com/bugshunter666/csvref
+pipx install csvref
 ```
-
-There is no PyPI package. The repository and its release are the only source; the name is
-unclaimed on PyPI, not ours.
 
 ```
 $ csvref --rules tests/fixtures/rules.txt
